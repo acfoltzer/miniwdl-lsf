@@ -110,8 +110,10 @@ class LSFSingularity(SingularityContainer):
             if self.cfg["lsf"].get_bool("memory_per_job") and cpu is not None:
                memory_divisor = cpu
 
-            # Round to the nearest megabyte and divide by the memory divisor.
-            memory_request = round((memory / (1000 ** 2)) / memory_divisor)
+            # Round to the nearest mebibyte and divide by the memory divisor. LSF's documentation
+            # and behavior are contradictory regarding whether they expect base-10 or base-2
+            # units. Experimentally, it appears that LSF interprets these memory requests as base-2.
+            memory_request = round((memory / (1024 ** 2)) / memory_divisor)
             
             # Handle memory limit multiplier.
             memory_limit_multiplier = self.cfg["task_runtime"].get_float("memory_limit_multiplier")
